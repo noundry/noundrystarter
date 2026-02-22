@@ -1,0 +1,151 @@
+@page
+@model NoundryStarter.Web.Pages.Customers.IndexModel
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="mb-8 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Customers</h1>
+        <p class="mt-1 text-sm text-gray-500">Manage your customer directory.</p>
+    </div>
+    <noundry-button variant="primary" @@click="$dispatch('open-modal', 'create-customer')">
+        Add Customer
+    </noundry-button>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <noundry-alert type="success" dismissible="true" class="mb-6">@Model.SuccessMessage</noundry-alert>
+}
+
+<!-- Search -->
+<noundry-card class="mb-6">
+    <noundry-card-body>
+        <form method="get" class="flex gap-4">
+            <div class="flex-1">
+                <noundry-text-input name="q" value="@Model.SearchQuery" placeholder="Search by name, email, or company..." icon="search" />
+            </div>
+            <noundry-button type="submit" variant="secondary">Search</noundry-button>
+            @if (!string.IsNullOrEmpty(Model.SearchQuery))
+            {
+                <a href="/Customers">
+                    <noundry-button type="button" variant="default">Clear</noundry-button>
+                </a>
+            }
+        </form>
+    </noundry-card-body>
+</noundry-card>
+
+<!-- Customer Table -->
+<noundry-card>
+    <noundry-table striped="true" hoverable="true">
+        <noundry-table-head>
+            <noundry-table-row>
+                <noundry-table-header>Name</noundry-table-header>
+                <noundry-table-header>Email</noundry-table-header>
+                <noundry-table-header>Phone</noundry-table-header>
+                <noundry-table-header>Company</noundry-table-header>
+                <noundry-table-header>Status</noundry-table-header>
+                <noundry-table-header>Actions</noundry-table-header>
+            </noundry-table-row>
+        </noundry-table-head>
+        <noundry-table-body>
+            @if (Model.Customers.Any())
+            {
+                @foreach (var customer in Model.Customers)
+                {
+                    <noundry-table-row>
+                        <noundry-table-cell>@customer.FullName</noundry-table-cell>
+                        <noundry-table-cell>@customer.Email</noundry-table-cell>
+                        <noundry-table-cell>@(customer.Phone ?? "-")</noundry-table-cell>
+                        <noundry-table-cell>@(customer.Company ?? "-")</noundry-table-cell>
+                        <noundry-table-cell>
+                            <noundry-badge variant="@(customer.Status == "Active" ? "success" : "default")">@customer.Status</noundry-badge>
+                        </noundry-table-cell>
+                        <noundry-table-cell>
+                            <div class="flex gap-2">
+                                <noundry-button variant="secondary" size="sm"
+                                    @@click="$dispatch('edit-customer', @Html.Raw(System.Text.Json.JsonSerializer.Serialize(customer)))">
+                                    Edit
+                                </noundry-button>
+                                <form method="post" asp-page-handler="Delete">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="customerId" value="@customer.Id" />
+                                    <noundry-button variant="danger" size="sm" type="submit"
+                                        onclick="return confirm('Are you sure you want to delete this customer?')">
+                                        Delete
+                                    </noundry-button>
+                                </form>
+                            </div>
+                        </noundry-table-cell>
+                    </noundry-table-row>
+                }
+            }
+            else
+            {
+                <noundry-table-row>
+                    <noundry-table-cell colspan="6">
+                        <p class="py-8 text-center text-sm text-gray-500">
+                            @(string.IsNullOrEmpty(Model.SearchQuery) ? "No customers yet." : "No customers match your search.")
+                        </p>
+                    </noundry-table-cell>
+                </noundry-table-row>
+            }
+        </noundry-table-body>
+    </noundry-table>
+</noundry-card>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="mt-6">
+        <noundry-pagination current-page="@Model.CurrentPage" total-pages="@Model.TotalPages"
+                            base-url="/Customers?q=@Model.SearchQuery&page=" />
+    </div>
+}
+
+<!-- Create Customer Modal -->
+<noundry-modal id="create-customer" title="Add Customer">
+    <form method="post" asp-page-handler="Create" class="space-y-4">
+        @Html.AntiForgeryToken()
+        <div class="grid grid-cols-2 gap-4">
+            <noundry-text-input name="NewCustomer.FirstName" label="First Name" required="true" />
+            <noundry-text-input name="NewCustomer.LastName" label="Last Name" required="true" />
+        </div>
+        <noundry-text-input name="NewCustomer.Email" label="Email" type="email" required="true" />
+        <noundry-text-input name="NewCustomer.Phone" label="Phone" />
+        <noundry-text-input name="NewCustomer.Company" label="Company" />
+        <noundry-textarea name="NewCustomer.Notes" label="Notes" rows="3" />
+        <div class="flex justify-end gap-3">
+            <noundry-button type="button" variant="default" @@click="$dispatch('close-modal', 'create-customer')">Cancel</noundry-button>
+            <noundry-button type="submit" variant="primary">Create Customer</noundry-button>
+        </div>
+    </form>
+</noundry-modal>
+
+<!-- Edit Customer Modal -->
+<div x-data="NoundryStarter.Customers.editCustomer()">
+    <noundry-modal id="edit-customer" title="Edit Customer">
+        <form method="post" asp-page-handler="Update" class="space-y-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="EditCustomer.Id" x-bind:value="customer.Id" />
+            <div class="grid grid-cols-2 gap-4">
+                <noundry-text-input name="EditCustomer.FirstName" label="First Name" required="true" x-bind:value="customer.FirstName" />
+                <noundry-text-input name="EditCustomer.LastName" label="Last Name" required="true" x-bind:value="customer.LastName" />
+            </div>
+            <noundry-text-input name="EditCustomer.Email" label="Email" type="email" required="true" x-bind:value="customer.Email" />
+            <noundry-text-input name="EditCustomer.Phone" label="Phone" x-bind:value="customer.Phone" />
+            <noundry-text-input name="EditCustomer.Company" label="Company" x-bind:value="customer.Company" />
+            <noundry-textarea name="EditCustomer.Notes" label="Notes" rows="3" x-bind:value="customer.Notes" />
+            <div class="flex justify-end gap-3">
+                <noundry-button type="button" variant="default" @@click="$dispatch('close-modal', 'edit-customer')">Cancel</noundry-button>
+                <noundry-button type="submit" variant="primary">Save Changes</noundry-button>
+            </div>
+        </form>
+    </noundry-modal>
+</div>
+
+@section Scripts {
+    <script src="/js/pages/customers.js"></script>
+}

@@ -1,0 +1,55 @@
+@page
+@model NoundryStarter.Web.Pages.LoginModel
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Sign in to your account";
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <noundry-alert type="error" dismissible="true">@Model.ErrorMessage</noundry-alert>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <noundry-alert type="success" dismissible="true">@Model.SuccessMessage</noundry-alert>
+}
+
+<form method="post" class="space-y-6">
+    @Html.AntiForgeryToken()
+
+    <noundry-text-input asp-for="Input.Email" label="Email address" type="email" required="true"
+                        placeholder="you@example.com" />
+
+    <noundry-text-input asp-for="Input.Password" label="Password" type="password" required="true"
+                        placeholder="Enter your password" />
+
+    <div class="flex items-center justify-between">
+        <noundry-checkbox asp-for="Input.RememberMe" label="Remember me" />
+        <a href="/ForgotPassword" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Forgot password?</a>
+    </div>
+
+    <noundry-button type="submit" variant="primary" class="w-full">Sign in</noundry-button>
+</form>
+
+<div class="mt-6">
+    <div class="relative">
+        <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-300"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+            <span class="bg-white px-2 text-gray-500">Or continue with</span>
+        </div>
+    </div>
+
+    <div class="mt-6 flex flex-col gap-3">
+        <noundry-oauth-login provider="google" button-text="Continue with Google" redirect-uri="/Dashboard"></noundry-oauth-login>
+        <noundry-oauth-login provider="github" button-text="Continue with GitHub" redirect-uri="/Dashboard"></noundry-oauth-login>
+        <noundry-oauth-login provider="microsoft" button-text="Continue with Microsoft" redirect-uri="/Dashboard"></noundry-oauth-login>
+    </div>
+</div>
+
+<p class="mt-6 text-center text-sm text-gray-500">
+    Don't have an account?
+    <a href="/Register" class="font-medium text-indigo-600 hover:text-indigo-500">Create one</a>
+</p>

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://noundry.com/schemas/noundry.json",
+  "name": "NoundryStarter",
+  "version": "1.0.0",
+  "description": "Turn-key Business Application Template",
+  "framework": "net10.0",
+  "type": "web-app",
+  "engine": {
+    "domain": "starter.noundry.app",
+    "port": 5000,
+    "ssl": true
+  },
+  "database": {
+    "provider": "postgres",
+    "name": "noundrystarter",
+    "autoMigrate": true
+  },
+  "deploy": {
+    "target": "railway",
+    "dockerfile": "src/NoundryStarter.Web/Dockerfile"
+  },
+  "features": [
+    "tuxedo",
+    "bowtie",
+    "cufflink",
+    "noundry-ui",
+    "taghelpers",
+    "tailbreeze",
+    "authnz",
+    "sanquhar",
+    "guardian"
+  ]
+}

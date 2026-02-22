@@ -1,0 +1,36 @@
+@page
+@model NoundryStarter.Web.Pages.RegisterModel
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Create your account";
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <noundry-alert type="error" dismissible="true">@Model.ErrorMessage</noundry-alert>
+}
+
+<form method="post" class="space-y-6">
+    @Html.AntiForgeryToken()
+
+    <div class="grid grid-cols-2 gap-4">
+        <noundry-text-input asp-for="Input.FirstName" label="First name" required="true" placeholder="First name" />
+        <noundry-text-input asp-for="Input.LastName" label="Last name" required="true" placeholder="Last name" />
+    </div>
+
+    <noundry-text-input asp-for="Input.Email" label="Email address" type="email" required="true"
+                        placeholder="you@example.com" />
+
+    <noundry-text-input asp-for="Input.Password" label="Password" type="password" required="true"
+                        placeholder="At least 8 characters" />
+
+    <noundry-text-input asp-for="Input.ConfirmPassword" label="Confirm password" type="password" required="true"
+                        placeholder="Repeat your password" />
+
+    <noundry-button type="submit" variant="primary" class="w-full">Create account</noundry-button>
+</form>
+
+<p class="mt-6 text-center text-sm text-gray-500">
+    Already have an account?
+    <a href="/Login" class="font-medium text-indigo-600 hover:text-indigo-500">Sign in</a>
+</p>

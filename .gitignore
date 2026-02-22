@@ -1,0 +1,39 @@
+# Environment files (contain secrets)
+.env
+.env.production
+.env.local
+.env.*.local
+
+# Build outputs
+bin/
+obj/
+publish/
+
+# IDE
+.idea/
+.vs/
+*.user
+*.suo
+
+# Generated files
+wwwroot/css/app.css
+wwwroot/js/pages/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node modules (if using npm for Tailwind)
+node_modules/
+
+# Claude Code
+.claude/
+CLAUDE.md
+**/CLAUDE.md
+
+# LLM guides (reference only, not part of template)
+llm/

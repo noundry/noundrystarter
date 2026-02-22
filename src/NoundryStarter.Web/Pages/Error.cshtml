@@ -1,0 +1,21 @@
+@page
+@model NoundryStarter.Web.Pages.ErrorModel
+@{
+    Layout = "_LoginLayout";
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center">
+    <noundry-alert type="error">
+        An unexpected error occurred. Please try again later.
+    </noundry-alert>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="mt-4 text-sm text-gray-500">Request ID: @Model.RequestId</p>
+    }
+
+    <div class="mt-6">
+        <a href="/Dashboard" class="font-medium text-indigo-600 hover:text-indigo-500">Go to Dashboard</a>
+    </div>
+</div>

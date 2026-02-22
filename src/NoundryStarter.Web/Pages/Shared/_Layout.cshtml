@@ -1,0 +1,99 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-50">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NoundryStarter</title>
+
+    <tailwind-link />
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@@alpinejs/collapse@@3/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@@alpinejs/focus@@3/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@@3/dist/cdn.min.js"></script>
+
+    <style>[x-cloak] { display: none !important; }</style>
+</head>
+<body class="h-full">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var userName = User.FindFirst(ClaimTypes.Name)?.Value ?? "User";
+        var userEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? "";
+        var userRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "User";
+        var avatarUrl = User.FindFirst("avatar_url")?.Value;
+
+        <div class="min-h-full" x-data="{ sidebarOpen: false }">
+            <!-- Mobile sidebar overlay -->
+            <div x-show="sidebarOpen" x-cloak class="relative z-50 lg:hidden" role="dialog" aria-modal="true">
+                <div x-show="sidebarOpen" class="fixed inset-0 bg-gray-900/80" @@click="sidebarOpen = false"></div>
+                <div class="fixed inset-0 flex">
+                    <div x-show="sidebarOpen" class="relative mr-16 flex w-full max-w-xs flex-1">
+                        <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4">
+                            @await Html.PartialAsync("_SidebarNav")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop sidebar -->
+            <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">
+                <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-6 pb-4">
+                    @await Html.PartialAsync("_SidebarNav")
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <div class="lg:pl-64">
+                <!-- Top bar -->
+                <div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+                    <button type="button" class="-m-2.5 p-2.5 text-gray-700 lg:hidden" @@click="sidebarOpen = true">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        </svg>
+                    </button>
+
+                    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
+                        <div class="flex flex-1"></div>
+                        <div class="flex items-center gap-x-4 lg:gap-x-6">
+                            <!-- User menu -->
+                            <div x-data="{ open: false }" class="relative">
+                                <button @@click="open = !open" class="flex items-center gap-x-2 text-sm text-gray-700 hover:text-gray-900">
+                                    @if (!string.IsNullOrEmpty(avatarUrl))
+                                    {
+                                        <img class="h-8 w-8 rounded-full" src="@avatarUrl" alt="@userName" />
+                                    }
+                                    else
+                                    {
+                                        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600">
+                                            <span class="text-sm font-medium text-white">@userName[0]</span>
+                                        </span>
+                                    }
+                                    <span>@userName</span>
+                                    <noundry-badge variant="@(userRole == "Admin" ? "primary" : "default")">@userRole</noundry-badge>
+                                </button>
+                                <div x-show="open" @@click.away="open = false" x-cloak
+                                     class="absolute right-0 z-10 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5">
+                                    <a href="/Settings" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                                    <a href="/oauth/logout" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <main class="py-8">
+                    <div class="px-4 sm:px-6 lg:px-8">
+                        @RenderBody()
+                    </div>
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

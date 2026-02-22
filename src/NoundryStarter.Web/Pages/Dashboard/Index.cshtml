@@ -1,0 +1,86 @@
+@page
+@model NoundryStarter.Web.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+    <p class="mt-1 text-sm text-gray-500">Welcome back, @Model.UserName.</p>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    <noundry-stat-card label="Total Customers" value="@Model.TotalCustomers" icon="users" variant="primary" />
+    <noundry-stat-card label="Active Customers" value="@Model.ActiveCustomers" icon="users" variant="success" />
+    <noundry-stat-card label="Total Users" value="@Model.TotalUsers" icon="users" variant="default" />
+    <noundry-stat-card label="Unread Notifications" value="@Model.UnreadNotifications" icon="bell" variant="warning" />
+</div>
+
+<!-- Recent Customers -->
+<noundry-card>
+    <noundry-card-header>
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-gray-900">Recent Customers</h2>
+            <a href="/Customers" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">View all</a>
+        </div>
+    </noundry-card-header>
+    <noundry-card-body>
+        @if (Model.RecentCustomers.Any())
+        {
+            <noundry-table striped="true" hoverable="true">
+                <noundry-table-head>
+                    <noundry-table-row>
+                        <noundry-table-header>Name</noundry-table-header>
+                        <noundry-table-header>Email</noundry-table-header>
+                        <noundry-table-header>Company</noundry-table-header>
+                        <noundry-table-header>Status</noundry-table-header>
+                    </noundry-table-row>
+                </noundry-table-head>
+                <noundry-table-body>
+                    @foreach (var customer in Model.RecentCustomers)
+                    {
+                        <noundry-table-row>
+                            <noundry-table-cell>@customer.FullName</noundry-table-cell>
+                            <noundry-table-cell>@customer.Email</noundry-table-cell>
+                            <noundry-table-cell>@(customer.Company ?? "-")</noundry-table-cell>
+                            <noundry-table-cell>
+                                <noundry-badge variant="@(customer.Status == "Active" ? "success" : "default")">@customer.Status</noundry-badge>
+                            </noundry-table-cell>
+                        </noundry-table-row>
+                    }
+                </noundry-table-body>
+            </noundry-table>
+        }
+        else
+        {
+            <p class="py-8 text-center text-sm text-gray-500">No customers yet. <a href="/Customers" class="text-indigo-600 hover:text-indigo-500">Add your first customer</a>.</p>
+        }
+    </noundry-card-body>
+</noundry-card>
+
+<!-- Recent Notifications -->
+<noundry-card class="mt-6">
+    <noundry-card-header>
+        <h2 class="text-lg font-semibold text-gray-900">Notifications</h2>
+    </noundry-card-header>
+    <noundry-card-body>
+        @if (Model.Notifications.Any())
+        {
+            <div class="space-y-3">
+                @foreach (var notification in Model.Notifications)
+                {
+                    <noundry-alert type="@notification.Type" dismissible="false">
+                        <strong>@notification.Title</strong>
+                        <p class="mt-1 text-sm">@notification.Message</p>
+                        <p class="mt-1 text-xs opacity-60">@notification.CreatedAt.ToString("MMM dd, yyyy h:mm tt")</p>
+                    </noundry-alert>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="py-4 text-center text-sm text-gray-500">No notifications.</p>
+        }
+    </noundry-card-body>
+</noundry-card>

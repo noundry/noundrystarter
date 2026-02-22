@@ -1,0 +1,94 @@
+@page
+@model NoundryStarter.Web.Pages.Settings.IndexModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Settings</h1>
+    <p class="mt-1 text-sm text-gray-500">Manage your profile and preferences.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <noundry-alert type="success" dismissible="true" class="mb-6">@Model.SuccessMessage</noundry-alert>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <noundry-alert type="error" dismissible="true" class="mb-6">@Model.ErrorMessage</noundry-alert>
+}
+
+<!-- Profile Section -->
+<noundry-card class="mb-6">
+    <noundry-card-header>
+        <h2 class="text-lg font-semibold text-gray-900">Profile Information</h2>
+    </noundry-card-header>
+    <noundry-card-body>
+        <form method="post" asp-page-handler="UpdateProfile" class="space-y-4 max-w-lg">
+            @Html.AntiForgeryToken()
+
+            <div class="grid grid-cols-2 gap-4">
+                <noundry-text-input asp-for="ProfileInput.FirstName" label="First Name" required="true" />
+                <noundry-text-input asp-for="ProfileInput.LastName" label="Last Name" />
+            </div>
+
+            <noundry-text-input asp-for="ProfileInput.Email" label="Email" type="email" required="true" />
+
+            <noundry-button type="submit" variant="primary">Save Profile</noundry-button>
+        </form>
+    </noundry-card-body>
+</noundry-card>
+
+<!-- Change Password Section -->
+@if (!string.IsNullOrEmpty(Model.CurrentUser?.PasswordHash))
+{
+    <noundry-card class="mb-6">
+        <noundry-card-header>
+            <h2 class="text-lg font-semibold text-gray-900">Change Password</h2>
+        </noundry-card-header>
+        <noundry-card-body>
+            <form method="post" asp-page-handler="ChangePassword" class="space-y-4 max-w-lg">
+                @Html.AntiForgeryToken()
+
+                <noundry-text-input asp-for="PasswordInput.CurrentPassword" label="Current Password" type="password" required="true" />
+                <noundry-text-input asp-for="PasswordInput.NewPassword" label="New Password" type="password" required="true" />
+                <noundry-text-input asp-for="PasswordInput.ConfirmPassword" label="Confirm New Password" type="password" required="true" />
+
+                <noundry-button type="submit" variant="primary">Update Password</noundry-button>
+            </form>
+        </noundry-card-body>
+    </noundry-card>
+}
+
+<!-- Account Info -->
+<noundry-card>
+    <noundry-card-header>
+        <h2 class="text-lg font-semibold text-gray-900">Account Information</h2>
+    </noundry-card-header>
+    <noundry-card-body>
+        <dl class="space-y-4 text-sm">
+            <div class="flex justify-between">
+                <dt class="text-gray-500">Role</dt>
+                <dd>
+                    <noundry-badge variant="@(Model.CurrentUser?.Role == "Admin" ? "primary" : "default")">@Model.CurrentUser?.Role</noundry-badge>
+                </dd>
+            </div>
+            <div class="flex justify-between">
+                <dt class="text-gray-500">Account Created</dt>
+                <dd class="text-gray-900">@Model.CurrentUser?.CreatedAt.ToString("MMM dd, yyyy")</dd>
+            </div>
+            <div class="flex justify-between">
+                <dt class="text-gray-500">Last Login</dt>
+                <dd class="text-gray-900">@(Model.CurrentUser?.LastLoginAt?.ToString("MMM dd, yyyy h:mm tt") ?? "Never")</dd>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.CurrentUser?.Provider))
+            {
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Linked OAuth Provider</dt>
+                    <dd class="text-gray-900 capitalize">@Model.CurrentUser.Provider</dd>
+                </div>
+            }
+        </dl>
+    </noundry-card-body>
+</noundry-card>
