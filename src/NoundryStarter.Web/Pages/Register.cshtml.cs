@@ -19,23 +19,20 @@ public class RegisterModel(IUserService userService, ILogger<RegisterModel> logg
 
     public async Task<IActionResult> OnPostAsync()
     {
-        if (string.IsNullOrWhiteSpace(Input.FirstName) ||
-            string.IsNullOrWhiteSpace(Input.Email) ||
-            string.IsNullOrWhiteSpace(Input.Password))
+        try
         {
-            ErrorMessage = "Please fill in all required fields.";
-            return Page();
+            Guard.Against.NullOrWhiteSpace(Input.FirstName, message: "First name is required.");
+            Guard.Against.NullOrWhiteSpace(Input.Email, message: "Email is required.");
+            Guard.Against.NullOrWhiteSpace(Input.Password, message: "Password is required.");
+            Guard.Against.InvalidLength(Input.Password, 8, 128, message: "Password must be at least 8 characters.");
+            Guard.Against.Condition(
+                Input.Password == Input.ConfirmPassword,
+                nameof(Input.ConfirmPassword),
+                "Passwords do not match.");
         }
-
-        if (Input.Password.Length < 8)
+        catch (ArgumentException ex)
         {
-            ErrorMessage = "Password must be at least 8 characters.";
-            return Page();
-        }
-
-        if (Input.Password != Input.ConfirmPassword)
-        {
-            ErrorMessage = "Passwords do not match.";
+            ErrorMessage = ex.Message;
             return Page();
         }
 

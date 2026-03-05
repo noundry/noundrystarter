@@ -8,18 +8,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Noundry.Guardian" Version="1.*" />
-    <PackageReference Include="Noundry.Tuxedo" Version="0.*" />
-    <PackageReference Include="Noundry.Tuxedo.Bowtie" Version="0.*" />
-    <PackageReference Include="Noundry.Tuxedo.Exceptions" Version="0.*" />
-    <PackageReference Include="Noundry.Tuxedo.Cufflink" Version="0.*" />
-    <PackageReference Include="Noundry.Authnz" Version="1.*" />
-    <PackageReference Include="Noundry.UI" Version="1.*" />
-    <PackageReference Include="Noundry.TagHelpers" Version="1.*" />
-    <PackageReference Include="Noundry.RazorHelpers" Version="1.*" />
-    <PackageReference Include="Noundry.Tailbreeze" Version="1.*" />
-    <PackageReference Include="Noundry.Tailbreeze.Build" Version="1.*" />
-    <PackageReference Include="Noundry.Sanquhar" Version="1.*" />
+    <PackageReference Include="Noundry.Guardian" Version="1.0.0" />
+    <PackageReference Include="Noundry.Tuxedo" Version="0.12.0" />
+    <PackageReference Include="Noundry.Tuxedo.Bowtie" Version="0.8.3" />
+    <PackageReference Include="Noundry.Tuxedo.Exceptions" Version="0.10.0" />
+    <PackageReference Include="Noundry.Tuxedo.Cufflink" Version="0.4.0" />
+    <PackageReference Include="Noundry.Authnz" Version="1.3.0" />
+    <PackageReference Include="Noundry.UI" Version="1.53.0" />
+    <PackageReference Include="Noundry.TagHelpers" Version="1.1.0" />
+    <PackageReference Include="Noundry.RazorHelpers" Version="1.1.0" />
+    <PackageReference Include="Noundry.Tailbreeze" Version="1.3.0" />
+    <PackageReference Include="Noundry.Tailbreeze.Build" Version="1.3.0" />
+    <PackageReference Include="Noundry.Sanquhar" Version="1.0.1" />
     <PackageReference Include="Npgsql" Version="9.*" />
     <PackageReference Include="Serilog.AspNetCore" Version="9.*" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.*" />

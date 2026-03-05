@@ -1,15 +1,14 @@
-using System.Data;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Noundry.Authnz.Extensions;
 using Noundry.Authnz.Models;
 using Noundry.Tuxedo.Bowtie.Core;
+using Noundry.Tuxedo.Bowtie.Extensions;
+using Noundry.Tuxedo.DependencyInjection;
 using NoundryStarter.Web.Models;
 using NoundryStarter.Web.Services;
-using Npgsql;
 using Serilog;
 using Tailbreeze.Extensions;
-using BowtieDI = Noundry.Tuxedo.Bowtie.Extensions.ServiceCollectionExtensions;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -34,16 +33,10 @@ try
         ?? throw new InvalidOperationException(
             "No database connection string found. Set ConnectionStrings:DefaultConnection in appsettings, or DATABASE_URL / DATABASE_CONNECTION_STRING environment variable.");
 
-    var dataSource = NpgsqlDataSource.Create(connectionString);
-    builder.Services.AddSingleton(dataSource);
-    builder.Services.AddScoped<IDbConnection>(sp =>
-    {
-        var ds = sp.GetRequiredService<NpgsqlDataSource>();
-        return ds.OpenConnection();
-    });
+    TuxedoProviderExtensions.AddTuxedoPostgres(builder.Services, connectionString);
 
     // Bowtie schema migrations
-    BowtieDI.AddBowtie(builder.Services);
+    builder.Services.AddBowtie();
 
     // Application services
     builder.Services.AddScoped<IUserService, UserService>();
@@ -151,16 +144,6 @@ try
         options.EnableHotReload = builder.Environment.IsDevelopment();
     });
 
-    // Session
-    builder.Services.AddDistributedMemoryCache();
-    builder.Services.AddSession(options =>
-    {
-        options.IdleTimeout = TimeSpan.FromHours(2);
-        options.Cookie.HttpOnly = true;
-        options.Cookie.IsEssential = true;
-        options.Cookie.Name = ".NoundryStarter.Session";
-    });
-
     // Antiforgery
     builder.Services.AddAntiforgery(options =>
     {
@@ -261,7 +244,6 @@ try
     app.UseRouting();
     app.UseRateLimiter();
     app.UseNoundryOAuth();
-    app.UseSession();
     app.UseAntiforgery();
     app.UseAuthorization();
 

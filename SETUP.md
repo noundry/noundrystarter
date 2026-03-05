@@ -158,14 +158,7 @@ ENTRYPOINT ["dotnet", "NoundryStarter.Web.dll"]
 
 ## Noundry Package Sources
 
-The NuGet packages are restored from the Noundry package source configured in `nuget.config`:
-
-```xml
-<packageSources>
-  <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-  <add key="noundry" value="https://packages.noundry.com/v3/index.json" />
-</packageSources>
-```
+All Noundry packages are available on [nuget.org](https://www.nuget.org/packages?q=Noundry). No custom package source is required.
 
 ## Next Steps
 
